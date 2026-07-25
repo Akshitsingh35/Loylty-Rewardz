@@ -27,7 +27,7 @@ export function Transactions() {
     const [simTotal, setSimTotal] = useState(20);
     const [simBalance, setSimBalance] = useState(null);
     const [simHistory, setSimHistory] = useState([]);
-    const intervalRef = useRef(null);
+    const stopFlagRef = useRef(false);
     const countRef = useRef(0);
 
     const regenKey = () => setForm((f) => ({ ...f, idempotencyKey: crypto.randomUUID() }));
@@ -72,29 +72,33 @@ export function Transactions() {
         setSimHistory((prev) => [data, ...prev].slice(0, 8));
         countRef.current += 1;
         setSimCount(countRef.current);
-        if (countRef.current >= simTotal) {
-            stopSimulation();
-        }
     };
 
-    const startSimulation = () => {
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const startSimulation = async () => {
         countRef.current = 0;
         setSimCount(0);
         setSimHistory([]);
         setSimRunning(true);
-        fireOneSimTxn();
-        intervalRef.current = setInterval(fireOneSimTxn, 1200);
+        stopFlagRef.current = false;
+
+        for (let i = 0; i < simTotal; i += 1) {
+            if (stopFlagRef.current) break;
+            await fireOneSimTxn();
+            if (stopFlagRef.current) break;
+            if (i < simTotal - 1) await sleep(1200);
+        }
+
+        setSimRunning(false);
     };
 
     const stopSimulation = () => {
+        stopFlagRef.current = true;
         setSimRunning(false);
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-        }
     };
 
-    useEffect(() => () => intervalRef.current && clearInterval(intervalRef.current), []);
+    useEffect(() => () => { stopFlagRef.current = true; }, []);
 
     return (
         <div>
