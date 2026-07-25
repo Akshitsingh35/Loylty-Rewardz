@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatFlatRateConfig } from '../lib/formatRule';
 
 const emptyForm = { name: '', type: 'flat_rate', amountPerPoint: '100', category: '', maxPerDay: '1000' };
 
@@ -57,7 +58,7 @@ export function RuleForm({ editingRule, onSubmit, onCancel, submitting, error })
 
             {form.type === 'flat_rate' && (
                 <>
-                    <label className="mt-3 block text-xs font-medium text-gray-500">Amount per point (₹)</label>
+                    <label className="mt-3 block text-xs font-medium text-gray-500">₹ spent per point</label>
                     <input
                         required
                         type="number"
@@ -66,6 +67,11 @@ export function RuleForm({ editingRule, onSubmit, onCancel, submitting, error })
                         onChange={(e) => setForm({ ...form, amountPerPoint: e.target.value })}
                         className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
                     />
+                    {Number(form.amountPerPoint) > 0 && (
+                        <p className="mt-1 text-xs text-gray-400">
+                            → {formatFlatRateConfig({ amountPerPoint: form.amountPerPoint, category: form.category })}
+                        </p>
+                    )}
                     <label className="mt-3 block text-xs font-medium text-gray-500">Category (optional)</label>
                     <input
                         value={form.category}

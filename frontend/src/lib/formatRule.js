@@ -1,10 +1,18 @@
+export function formatFlatRateConfig(config) {
+    const base = `Earn 1 point per ₹${config.amountPerPoint} spent`;
+    return config.category ? `${base} (${config.category} only)` : base;
+}
+
+export function formatDailyCapConfig(config) {
+    return `Max ${config.maxPerDay} points per day`;
+}
+
 export function formatRuleConfig(rule) {
     if (rule.type === 'flat_rate') {
-        const base = `1 point per ₹${rule.config.amountPerPoint}`;
-        return rule.config.category ? `${base} (category: ${rule.config.category})` : `${base} (all categories)`;
+        return formatFlatRateConfig(rule.config);
     }
     if (rule.type === 'daily_cap') {
-        return `Max ${rule.config.maxPerDay} points / user / day`;
+        return formatDailyCapConfig(rule.config);
     }
     return JSON.stringify(rule.config);
 }
